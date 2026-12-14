@@ -1,6 +1,6 @@
+
 #include <stdio.h>
 #include "student.h"
-
 
 //Add a new student
 void add_student(Student *list, int *count)
@@ -13,28 +13,19 @@ void add_student(Student *list, int *count)
     }
 
     printf("ID: ");
-    if (scanf("%d", &id) != 1) {
-        int ch;
-        while ((ch = getchar()) != '\n' && ch != EOF) {
-        }
-        printf("Invalid ID.\n");
-        return;
-    }
+    scanf("%d", &id);
 
     if (find_student(list, *count, id) != NULL) {
         printf("ID already exists!\n");
         return;
     }
 
-    Student *s = list + *count;
+    Student *s = &list[*count];
 
     s->id = id;
 
     printf("Name: ");
-    if (scanf(" %49[^\n]", s->name) != 1) {
-        printf("Invalid name.\n");
-        return;
-    }
+    scanf(" %49[^\n]", s->name);
 
     for (int i = 0; i < NUM_GRADES; i++) {
         s->grades[i] = read_grade(i + 1);
@@ -47,36 +38,25 @@ void add_student(Student *list, int *count)
     printf("Student added.\n");
 }
 
-
 //Read and validate one grade
 float read_grade(int number)
 {
     float grade;
 
-    while (1) {
+    do {
         printf("Grade %d: ", number);
-
-        if (scanf("%f", &grade) != 1) {
-            int ch;
-
-            while ((ch = getchar()) != '\n' && ch != EOF) {
-            }
-
-            printf("Invalid input. Enter a number.\n");
-            continue;
-        }
+        scanf("%f", &grade);
 
         if (grade < 0 || grade > 100) {
             printf("Grade must be between 0 and 100.\n");
-            continue;
         }
 
-        return grade;
-    }
+    } while (grade < 0 || grade > 100);
+
+    return grade;
 }
 
-
-//Calculate the average
+//Calculate average
 float compute_average(const Student *s)
 {
     float sum = 0;
@@ -87,7 +67,6 @@ float compute_average(const Student *s)
 
     return sum / NUM_GRADES;
 }
-
 
 //Print one student
 void print_student(const Student *s)
@@ -101,8 +80,7 @@ void print_student(const Student *s)
            s->average);
 }
 
-
-//Print all students using pointer arithmetic
+//Print all students
 void print_all(const Student *list, int count)
 {
     if (count == 0) {
@@ -110,15 +88,12 @@ void print_all(const Student *list, int count)
         return;
     }
 
-    printf("\nID     Name                     G1     G2     G3     Average\n");
-
     for (const Student *p = list; p < list + count; p++) {
         print_student(p);
     }
 }
 
-
-//Find a student by ID
+//Find student by ID
 Student *find_student(Student *list, int count, int id)
 {
     for (int i = 0; i < count; i++) {
@@ -130,18 +105,15 @@ Student *find_student(Student *list, int count, int id)
     return NULL;
 }
 
-
 //Swap two students
 void swap_students(Student *a, Student *b)
 {
     Student temp = *a;
-
     *a = *b;
     *b = temp;
 }
 
-
-//Sort students by average (descending)
+//Sort by average
 void sort_by_average(Student *list, int count)
 {
     for (int i = 0; i < count - 1; i++) {
@@ -153,7 +125,6 @@ void sort_by_average(Student *list, int count)
         }
     }
 }
-
 
 //Update student grades
 void update_grades(Student *s)
@@ -167,7 +138,6 @@ void update_grades(Student *s)
     printf("Grades updated.\n");
 }
 
-
 //Delete a student
 int delete_student(Student *list, int *count, int id)
 {
@@ -177,11 +147,8 @@ int delete_student(Student *list, int *count, int id)
         return 0;
     }
 
-    Student *p = target;
-
-    while (p < list + *count - 1) {
+    for (Student *p = target; p < list + *count - 1; p++) {
         *p = *(p + 1);
-        p++;
     }
 
     (*count)--;
@@ -189,8 +156,7 @@ int delete_student(Student *list, int *count, int id)
     return 1;
 }
 
-
-//Print class statistics 
+//Print statistics
 void print_stats(const Student *list, int count)
 {
     if (count == 0) {
@@ -203,17 +169,17 @@ void print_stats(const Student *list, int count)
 
     float total = 0;
 
-    for (const Student *p = list; p < list + count; p++) {
+    for (int i = 0; i < count; i++) {
 
-        if (p->average > highest->average) {
-            highest = p;
+        if (list[i].average > highest->average) {
+            highest = &list[i];
         }
 
-        if (p->average < lowest->average) {
-            lowest = p;
+        if (list[i].average < lowest->average) {
+            lowest = &list[i];
         }
 
-        total += p->average;
+        total += list[i].average;
     }
 
     printf("Highest average: %.2f (%s)\n",
